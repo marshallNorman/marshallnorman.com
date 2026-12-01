@@ -141,6 +141,8 @@ import Nav from '../components/Nav.astro';
     --col: min(1080px, 100vw - 48px);
     background-image: var(--noise), var(--lavender-fade);
     background-blend-mode: soft-light, normal;
+    /* Own stacking context so the lines can sit behind the footer content */
+    isolation: isolate;
   }
 
   /* Column guide lines carry on through the footer and fade out at the bottom */
@@ -153,6 +155,7 @@ import Nav from '../components/Nav.astro';
     width: 1px;
     background: linear-gradient(to bottom, #dcd5f5 0%, #dcd5f5 55%, transparent 100%);
     pointer-events: none;
+    z-index: -1;
   }
   :global(#contact)::before { left: calc(50% - var(--col) / 2); }
   :global(#contact)::after { left: calc(50% + var(--col) / 2); }
@@ -460,9 +463,12 @@ import Nav from '../components/Nav.astro';
       transform: translateY(-50%);
     }
 
+    /* margin: 0 beats the float-era margin-left on #adoption .fd-pull,
+       which otherwise doubles the bleed and pushes it off-screen */
     .fd-page #adoption .fd-pair > .fd-pull {
       right: auto;
       left: calc(-1 * var(--bleed));
+      margin: 0;
     }
   }
 
