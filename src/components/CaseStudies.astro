@@ -11,13 +11,14 @@ const projects = [
     comingSoon: false,
   },
   {
-    name: "Rebuilding Dialtone",
+    name: "Foundational design at Dialpad",
     role: "Lead Designer",
     year: "2022-2023",
-    description: "Complete overhaul of the Dialtone design system to elevate Dialpad's visual language. Addressed everything from base styles to interaction paradigms.",
-    href: "#",
+    description: "How I rebuilt Dialtone, Dialpad's design system, around a lean foundation, and how it held up through the company's shift to AI.",
+    href: "/foundational-design-at-dialpad",
     image: "/images/case-study-dialtone.svg",
-    comingSoon: true,
+    imageOpacity: 0.6,
+    comingSoon: false,
   },
   {
     name: "Scaling MarketMuse's Design Practice",
@@ -37,7 +38,7 @@ const projects = [
       <a href={project.comingSoon ? undefined : project.href} class="card">
         <div
           class="card-image"
-          style={project.image ? `background-image: url('${project.image}'); background-size: cover; background-position: center;` : undefined}
+          style={project.image ? `background-image: url('${project.image}'); background-size: cover; background-position: center;${project.imageOpacity ? ` opacity: ${project.imageOpacity};` : ''}` : undefined}
         />
         {project.logo && (
           <img class="card-logo" src={project.logo} alt={project.name} />
@@ -58,6 +59,8 @@ const projects = [
 <style>
   /* ── Base (desktop) ── */
   #case-studies {
+    max-width: 1600px;
+    margin-inline: auto;
     height: 100vh;
     overflow: hidden;
     display: flex;

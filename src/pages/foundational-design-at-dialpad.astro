@@ -39,9 +39,11 @@ import Nav from '../components/Nav.astro';
           <p>Dialtone 5 had been developed with care, but it was missing the support it needed to grow and thrive within the organization. There were a handful of colors with 24 variables of each, a large batch of recommended text sizes and weights, but nothing had any semantic meaning attached to it. Designers and engineers had to remember that the “brand” blue was “blue-400” rather than a color scoped to something like “brand-blue.” A tale as old as modern design systems, but we keep hearing it.</p>
           <p>So, we had the raw materials, but they needed time and attention to be shaped into something useful.</p>
 
-          <aside class="fd-pull" aria-hidden="true">A strong foundation is more flexible than a system that has many options but is under-considered.</aside>
           <h3>Principles gained from practice</h3>
-          <p>During my time as Design Lead at The Scenery, I was lucky enough to work with the team to produce a boiler-plate design system that we called Ether. Ether was the culmination of all of our learning from building design systems for various customers. It describes the principles that still guide my decision making today: a strong foundation is more flexible than a system that has many options but is under-considered.</p>
+          <div class="fd-pair">
+            <p>During my time as Design Lead at The Scenery, I was lucky enough to work with the team to produce a boiler-plate design system that we called Ether. Ether was the culmination of all of our learning from building design systems for various customers. It describes the principles that still guide my decision making today: a strong foundation is more flexible than a system that has many options but is under-considered.</p>
+            <aside class="fd-pull" aria-hidden="true">A strong foundation is more flexible than a system that has many options but is under-considered.</aside>
+          </div>
 
           <h3>The Dialtone saga</h3>
           <p>As I mentioned above, when I inherited Dialtone it was a robust, but underdeveloped system. Robust in the sense that—if you needed something, it was probably in there. Underdeveloped in the sense that—if you need something, good luck finding it.</p>
@@ -55,7 +57,15 @@ import Nav from '../components/Nav.astro';
 
           <h3>Where we landed</h3>
           <p>After a few months we felt Dialtone v7 was ready to go.</p>
-          <aside class="fd-note" aria-hidden="true"><span>Colors</span> 24 → 10 <span>Type sizes</span> 36 → 7</aside>
+          <aside class="fd-note" aria-hidden="true">
+            <table>
+              <thead><tr><th></th><th>v5</th><th>v7</th></tr></thead>
+              <tbody>
+                <tr><th>Colors</th><td>24</td><td>10</td></tr>
+                <tr><th>Type sizes</th><td>36</td><td>7</td></tr>
+              </tbody>
+            </table>
+          </aside>
           <p>We had cut the number of color variants from 24 down to 10, font sizes from 36 down to 7 (with weight and line height options), added a spacing system, and we had attached semantic rules to everything. This was a big step up and we felt confident that we had assembled a lean system that had everything it needed to grow with the design culture and the company.</p>
       
         </div>
@@ -67,8 +77,10 @@ import Nav from '../components/Nav.astro';
           <h2>Adoption, the true test of a design system</h2>
         </div>
         <div class="fd-sec-body">
-          <aside class="fd-pull" aria-hidden="true">A system will only be as good as the way it reaches people.</aside>
-          <p>We had done the work. The new design system was ready to start making its way into the product. In my experience this is often the biggest hurdle for a design system. A system will only be as good as the way it reaches people.</p>
+          <div class="fd-pair">
+            <p>We had done the work. The new design system was ready to start making its way into the product. In my experience this is often the biggest hurdle for a design system. A system will only be as good as the way it reaches people.</p>
+            <aside class="fd-pull" aria-hidden="true">A system will only be as good as the way it reaches people.</aside>
+          </div>
           <p>I had 3 audiences that I needed to convince that the new system was good and usable, something to be excited about. First were my co-conspirators, this job was done. Austen and Josh were fully on board.</p>
           <p>Second was the design team. Designers were an easy sell, and here’s why. Designers had to only turn Dialtone v6 on in their Figma libraries to gain access, there was plenty of documentation baked into the Figma files, and more engineering minded designers had full access to the design system site, and storybook. This ease of access would make you think that adoption would be quick, but often that’s not the case.</p>
           <p>I’ve found that the best way to get people involved is to give them some sort of responsibility and agency inside of a system. So first I introduced the new system to the design team, and rather than showing every knob and lever they could pull, I spent more time showing them how they could contribute and help grow the system. Second, I encouraged designers to create notes in their design documents connecting the design directly to components in the system. This would not only help designers learn about the system themselves, but it would help us educate the third audience about it.</p>
@@ -93,17 +105,21 @@ import Nav from '../components/Nav.astro';
             <li>How do we let a user know that whatever artifact they are looking at was generated by AI?</li>
             <li>When do we codify these things?</li>
           </ul>
-          <aside class="fd-pull" aria-hidden="true">The signals would be loud while AI was actively working, then fade, leaving something quiet behind.</aside>
-          <p>The first real debate was about volume. Executive leadership wanted the AI signals to be loud. AI was a big bet for the company, and they wanted customers to notice it. My instinct went the other way. I wanted the activity to be as transparent as possible without getting in the user's way, because a signal that shouts on every screen quickly becomes noise. After a lot of back and forth, we stopped arguing about how loud and started asking when. The signals would be loud while AI was actively working, then fade, leaving something quiet behind to mark what had been generated.</p>
+          <div class="fd-pair">
+            <p>The first real debate was about volume. Executive leadership wanted the AI signals to be loud. AI was a big bet for the company, and they wanted customers to notice it. My instinct went the other way. I wanted the activity to be as transparent as possible without getting in the user's way, because a signal that shouts on every screen quickly becomes noise. After a lot of back and forth, we stopped arguing about how loud and started asking when. The signals would be loud while AI was actively working, then fade, leaving something quiet behind to mark what had been generated.</p>
+            <aside class="fd-pull" aria-hidden="true">The signals would be loud while AI was actively working, then fade, leaving something quiet behind.</aside>
+          </div>
           <p>As we iterated on the experience and UI, patterns naturally began to emerge. Dialpad already had a history of using a gradient as a graphic element, so we created versions of the gradient to represent AI. While this may not be revolutionary to the industry, it stood out in the context of our design language. Interactive elements which emerged from generative AI got a nice gradient border with extra border radius applied. A line of micro text which read “Generated by DiapladGPT*” was appended to chunks of generated content like call summaries. An animated gradient field was used to represent active AI work.</p>
           <p>I also took the opportunity to begin layering motion into our design language, which was also new to Dialpad. Sliding cards, popping bubbles, animated checkmarks, etc. All of these things needed to be recorded, codified, and distributed to the larger team. With the work that we had done to build a strong foundation for Dialtone, this proved not to be too big of a challenge and we were able to scale the system quite gracefully.</p>
 
-          <aside class="fd-pull" aria-hidden="true">Lay the foundation, then make room for other smart folks to grow it.</aside>
           <h3>Payoff</h3>
           <p>When I picked up Dialtone, it had 24 variants of every color and very little meaning attached to any of them. If you needed something, it was probably in there. Good luck finding it.</p>
           <p>What I took away from Dialpad is that flexibility doesn't come from having every option. It comes from a lean foundation with solid principles, and from a team willing to give a little on the details so those principles can hold. I gave up a few of my own ideas along the way, and the system was better for it.</p>
           <p>That foundation paid off. When the AI floodgates opened, we didn't have to tear anything down. We built on what was already there. And because designers had a real way to contribute, the system kept growing without me having to push it. Dialtone had stopped being my system and became the team's.</p>
-          <p>That's the work I love most. Lay the foundation, then make room for other smart folks to grow it.</p>
+          <div class="fd-pair">
+            <p>That's the work I love most. Lay the foundation, then make room for other smart folks to grow it.</p>
+            <aside class="fd-pull" aria-hidden="true">Lay the foundation, then make room for other smart folks to grow it.</aside>
+          </div>
       
         </div>
       </section>
@@ -122,9 +138,24 @@ import Nav from '../components/Nav.astro';
   /* Lavender fades deeper toward the bottom of the page, behind the form,
      with a grain overlay (tokens in src/styles/global.css) */
   :global(#contact) {
+    --col: min(1080px, 100vw - 48px);
     background-image: var(--noise), var(--lavender-fade);
     background-blend-mode: soft-light, normal;
   }
+
+  /* Column guide lines carry on through the footer and fade out at the bottom */
+  :global(#contact)::before,
+  :global(#contact)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, #dcd5f5 0%, #dcd5f5 55%, transparent 100%);
+    pointer-events: none;
+  }
+  :global(#contact)::before { left: calc(50% - var(--col) / 2); }
+  :global(#contact)::after { left: calc(50% + var(--col) / 2); }
 
   .fd-page {
     --col: min(1080px, 100vw - 48px);
@@ -132,6 +163,8 @@ import Nav from '../components/Nav.astro';
     --grid-line: #dcd5f5;
     --h1: clamp(44px, 5.33vw, 92px);
     --body: clamp(19px, 1.85vw, 32px);
+    /* How far asides run past the column line; keeps 48px from the viewport edge */
+    --bleed: clamp(0px, (100vw - var(--col)) / 2 - 48px, 200px);
 
     position: relative;
     min-height: 100vh;
@@ -307,25 +340,47 @@ import Nav from '../components/Nav.astro';
     color: var(--accent);
   }
 
-  .fd-note {
-    font-family: "Roboto Mono", ui-monospace, monospace;
-    font-size: 13px;
-    line-height: 1.8;
-    color: var(--accent);
+  .fd-note table {
+    width: 100%;
+    border-collapse: collapse;
   }
 
-  .fd-note span {
-    display: block;
-    margin-top: 0.5em;
-    font-size: 11px;
+  .fd-note th,
+  .fd-note td {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--grid-line);
+    vertical-align: baseline;
+  }
+
+  .fd-note th {
+    font-family: "Roboto Mono", ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #000;
-    opacity: 0.45;
+    text-align: left;
+    color: rgb(0 0 0 / 0.45);
   }
 
-  .fd-note span:first-child {
-    margin-top: 0;
+  .fd-note thead th {
+    padding-top: 0;
+    padding-bottom: 10px;
+    text-align: right;
+  }
+
+  .fd-note td {
+    padding-left: 24px;
+    font-family: "Roboto Serif", Georgia, serif;
+    font-size: clamp(40px, 4vw, 68px);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: rgb(0 0 0 / 0.3);
+  }
+
+  .fd-note td:last-child {
+    color: var(--accent);
   }
 
   /* ── Chapters: tall openers, body alternates sides ── */
@@ -351,26 +406,29 @@ import Nav from '../components/Nav.astro';
     line-height: 1.08;
   }
 
-  .fd-page .fd-sec-body > :not(.fd-pull, .fd-note) {
+  .fd-page .fd-sec-body > :not(.fd-pull, .fd-note, .fd-pair),
+  .fd-page .fd-pair > p {
     max-width: 640px;
   }
 
-  .fd-page .fd-pull {
-    display: block;
-    float: right;
-    clear: right;
-    width: min(340px, var(--col) - 640px - 64px);
-    margin: 8px 0 32px;
-    font-size: clamp(22px, 1.9vw, 30px);
-    line-height: 1.3;
+  /* A pull quote and the paragraph it comes from */
+  .fd-page .fd-pair {
+    position: relative;
   }
 
+  /* Asides break past the column line, like the hero helper */
+  .fd-page .fd-pull,
   .fd-page .fd-note {
     display: block;
     float: right;
     clear: right;
-    width: min(340px, var(--col) - 640px - 64px);
-    margin: 8px 0 32px;
+    width: calc(min(340px, var(--col) - 640px - 64px) + var(--bleed));
+    margin: 8px calc(-1 * var(--bleed)) 40px 0;
+  }
+
+  .fd-page .fd-pull {
+    font-size: clamp(24px, 2.2vw, 38px);
+    line-height: 1.25;
   }
 
   /* Even chapters mirror: body against the right line, asides on the left */
@@ -378,14 +436,34 @@ import Nav from '../components/Nav.astro';
     text-align: right;
   }
 
-  .fd-page #adoption .fd-sec-body > :not(.fd-pull, .fd-note) {
+  .fd-page #adoption .fd-sec-body > :not(.fd-pull, .fd-note, .fd-pair),
+  .fd-page #adoption .fd-pair > p {
     margin-left: auto;
   }
 
   .fd-page #adoption .fd-pull {
     float: left;
     clear: left;
+    margin-left: calc(-1 * var(--bleed));
+    margin-right: 0;
     text-align: right;
+  }
+
+  /* Large screens: centre each pull quote on its source paragraph */
+  @media (min-width: 901px) {
+    .fd-page .fd-pair > .fd-pull {
+      position: absolute;
+      top: 50%;
+      right: calc(-1 * var(--bleed));
+      float: none;
+      margin: 0;
+      transform: translateY(-50%);
+    }
+
+    .fd-page #adoption .fd-pair > .fd-pull {
+      right: auto;
+      left: calc(-1 * var(--bleed));
+    }
   }
 
   .fd-page .fd-sec-body::after {
@@ -395,10 +473,13 @@ import Nav from '../components/Nav.astro';
   }
 
   @media (max-width: 900px) {
-    .fd-page .fd-sec-body > :is(.fd-pull, .fd-note),
+    .fd-page .fd-pull,
+    .fd-page .fd-note,
     .fd-page #adoption .fd-pull {
       float: none;
       width: auto;
+      margin-left: 0;
+      margin-right: 0;
       text-align: left;
     }
 
