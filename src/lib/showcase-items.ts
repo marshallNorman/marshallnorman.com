@@ -4,8 +4,13 @@ export type ShowcaseItem = {
   description: string;
   href: string;
   newTab?: boolean;
-  wip?: boolean;
 };
+
+// Section headings on the showcase page, in display order; items are grouped by type
+export const showcaseSections: { type: string; title: string }[] = [
+  { type: 'Prototype', title: 'Prototypes' },
+  { type: 'Case study', title: 'Case studies' },
+];
 
 // The work listed on /showcase (and, with additions, on client showcase pages)
 export const showcaseItems: ShowcaseItem[] = [
@@ -28,6 +33,12 @@ export const showcaseItems: ShowcaseItem[] = [
     href: '/showcase/notifications-demo',
   },
   {
+    type: 'Prototype',
+    title: 'AI Playbooks creation',
+    description: 'Build a custom AI Playbook: start from a template, drag topics into place and create your own, with a live preview of what agents will see.',
+    href: '/showcase/playbook-creation-presentation',
+  },
+  {
     type: 'Case study',
     title: "Designing Dialpad's Agentic AI Platform",
     description: 'Defined a unified agent model that moved beyond reactive feature shipping — aligning product, engineering, and leadership around a coherent AI vision.',
@@ -40,6 +51,5 @@ export const showcaseItems: ShowcaseItem[] = [
     description: "How I rebuilt Dialtone, Dialpad's design system, around a lean foundation, and how it held up through the company's shift to AI.",
     href: '/foundational-design-at-dialpad',
     newTab: true,
-    wip: true,
   },
 ];

@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import type { ShowcaseItem } from '../lib/showcase-items';
+import { showcaseSections, type ShowcaseItem } from '../lib/showcase-items';
 
 // Shared layout for showcase pages: password form when signed out, list of work
 // when signed in. The default slot renders above the list, signed in only
@@ -12,6 +12,11 @@ interface Props {
 }
 
 const { eyebrow, items, authed, error } = Astro.props;
+
+// Group items under their section headings, dropping empty sections
+const sections = showcaseSections
+  .map((section) => ({ ...section, items: items.filter((item) => item.type === section.type) }))
+  .filter((section) => section.items.length > 0);
 ---
 
 <Layout>
@@ -27,26 +32,27 @@ const { eyebrow, items, authed, error } = Astro.props;
       {authed ? (
         <>
           <slot />
-          <ul class="sc-cards">
-            {items.map((item) => (
-              <li>
-                <a
-                  class="sc-card"
-                  href={item.href}
-                  target={item.newTab ? '_blank' : undefined}
-                  rel={item.newTab ? 'noopener' : undefined}
-                >
-                  <span class="sc-card-type">
-                    {item.type}
-                    {item.wip && <span class="sc-card-wip">Work in progress</span>}
-                  </span>
-                  <span class="sc-card-title">{item.title}</span>
-                  <span class="sc-card-desc">{item.description}</span>
-                  <span class="sc-card-arrow" aria-hidden="true">{item.newTab ? '↗' : '→'}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          {sections.map((section) => (
+            <section class="sc-section" aria-label={section.title}>
+              <h2 class="sc-section-title">{section.title}</h2>
+              <ul class="sc-cards">
+                {section.items.map((item) => (
+                  <li>
+                    <a
+                      class="sc-card"
+                      href={item.href}
+                      target={item.newTab ? '_blank' : undefined}
+                      rel={item.newTab ? 'noopener' : undefined}
+                    >
+                      <span class="sc-card-title">{item.title}</span>
+                      <span class="sc-card-desc">{item.description}</span>
+                      <span class="sc-card-arrow" aria-hidden="true">{item.newTab ? '↗' : '→'}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </>
       ) : (
         <form class="sc-form" method="post">
@@ -127,7 +133,7 @@ const { eyebrow, items, authed, error } = Astro.props;
   }
 
   .sc-label,
-  .sc-card-type,
+  .sc-section-title,
   .sc-form label {
     font-family: "Roboto Mono", ui-monospace, monospace;
     font-size: 13px;
@@ -138,26 +144,26 @@ const { eyebrow, items, authed, error } = Astro.props;
     margin: 0 0 12px;
   }
 
-  .sc-card-type {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .sc-card-wip {
-    padding: 2px 8px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    font-size: 11px;
-    color: #000;
-    opacity: 0.6;
-  }
-
   h1 {
     margin: 0 0 48px;
     font-size: clamp(40px, 5vw, 64px);
     font-weight: 400;
     line-height: 1.1;
+  }
+
+  .sc-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sc-section + .sc-section {
+    margin-top: 48px;
+  }
+
+  .sc-section-title {
+    margin: 0;
+    font-weight: 400;
   }
 
   .sc-cards {
