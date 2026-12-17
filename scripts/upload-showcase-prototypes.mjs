@@ -4,6 +4,10 @@
 //
 // Usage (credentials from `vercel env pull .env.local`):
 //   bun --env-file=.env.local scripts/upload-showcase-prototypes.mjs ~/agentic-studio-demo/design-studio [--only <path substring>]
+//
+// --prefix <name> (default "prototypes") uploads a separate snapshot to the
+// <name>/ blob prefix, served from /showcase/<name>/ (e.g. agentic-analytics,
+// a newer Design Studio build mirrored with `~/agentic-studio-demo/mirror.sh agentic-analytics`)
 
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative, extname, dirname } from 'node:path';
@@ -13,6 +17,12 @@ import { put } from '@vercel/blob';
 const root = process.argv[2];
 const onlyIdx = process.argv.indexOf('--only');
 const only = onlyIdx > -1 ? process.argv[onlyIdx + 1] : null;
+const prefixIdx = process.argv.indexOf('--prefix');
+const prefix = prefixIdx > -1 ? process.argv[prefixIdx + 1] : 'prototypes';
+if (!/^[a-z0-9-]+$/.test(prefix ?? '')) {
+  console.error('--prefix must be lowercase letters, digits and dashes');
+  process.exit(1);
+}
 // The SDK reads BLOB_READ_WRITE_TOKEN, or VERCEL_OIDC_TOKEN + BLOB_STORE_ID, from the env
 const hasCreds = process.env.BLOB_READ_WRITE_TOKEN || (process.env.VERCEL_OIDC_TOKEN && process.env.BLOB_STORE_ID);
 if (!root || !hasCreds) {
@@ -43,9 +53,9 @@ const TYPES = {
 };
 const TEXT = new Set(['.html', '.js', '.mjs', '.css']);
 
-// The mirror is built for /design-studio/; it's served from /showcase/prototypes/
+// The mirror is built for /design-studio/; it's served from /showcase/<prefix>/
 const FROM_BASE = '/design-studio/';
-const TO_BASE = '/showcase/prototypes/';
+const TO_BASE = `/showcase/${prefix}/`;
 
 // Each "from" string occurs once in the mirror
 const PATCHES = [
@@ -63,13 +73,38 @@ const PATCHES = [
   // DPM Notifications title (header bar) and column label
   ['title:"DPM Notifications"', 'title:"Dialpad Notification System"'],
   ['"All notifications"', '"Notification stack simulation"'],
+  // Agentic Analytics prototypes: no team credit in the info panel
+  ['team:["Pablo Martel"]', 'team:[]'],
 ];
+// Matches per patch, to flag any that a newer Design Studio build no longer contains
+const patchHits = new Map(PATCHES.map(([from]) => [from, 0]));
 
 // Showcase-only scripts (scripts/showcase-overrides/), uploaded next to the
 // mirror and loaded from its index.html
 const OVERRIDES_DIR = join(dirname(fileURLToPath(import.meta.url)), 'showcase-overrides');
 const OVERRIDES_PREFIX = 'showcase-overrides';
 const HTML_PATCHES = [
+  // The agentic-analytics snapshot shows only Agentic Analytics: any other
+  // route (the Design Studio home, other prototypes) goes to it. Runs before
+  // the app's module script so the home page never flashes
+  [
+    '<script type="module" crossorigin',
+    `<script>
+      (function () {
+        if (!/^\\/showcase\\/agentic-analytics(?:\\/|$)/.test(location.pathname)) return;
+        var keep = function () {
+          if (!/^#\\/AgenticAnalytics(?:[/?]|$)/.test(location.hash)) {
+            history.replaceState(null, '', location.pathname + '#/AgenticAnalytics');
+          }
+        };
+        keep();
+        window.addEventListener('hashchange', function () {
+          if (!/^#\\/AgenticAnalytics(?:[/?]|$)/.test(location.hash)) location.replace(location.pathname + '#/AgenticAnalytics');
+        });
+      })();
+    </script>
+    <script type="module" crossorigin`,
+  ],
   // Use marshallnorman.com's favicon (same links as src/layouts/Layout.astro)
   [
     `<link rel="icon" href="${TO_BASE}favicon.png">`,
@@ -104,13 +139,16 @@ async function upload([file, path]) {
   let body = await readFile(file);
   if (TEXT.has(ext)) {
     body = body.toString('utf8').replaceAll(FROM_BASE, TO_BASE);
-    for (const [from, to] of PATCHES) body = body.replaceAll(from, to);
+    for (const [from, to] of PATCHES) {
+      if (body.includes(from)) patchHits.set(from, patchHits.get(from) + 1);
+      body = body.replaceAll(from, to);
+    }
     if (path === 'index.html') for (const [from, to] of HTML_PATCHES) body = body.replace(from, to);
   }
   // Blob rejects empty bodies; the mirror has an empty stylesheet
   if (body.length === 0) body = '\n';
 
-  await put(`prototypes/${path}`, body, {
+  await put(`${prefix}/${path}`, body, {
     access: 'private',
     addRandomSuffix: false,
     allowOverwrite: true,
@@ -127,4 +165,7 @@ await Promise.all(
     while (queue.length) await upload(queue.shift());
   }),
 );
+if (!only) {
+  for (const [from, hits] of patchHits) if (!hits) console.warn(`Patch matched nothing: ${from}`);
+}
 console.log('Done.');

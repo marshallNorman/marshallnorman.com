@@ -4,28 +4,51 @@
 //   light/dark theme toggle; its other icon buttons (docs, settings, link,
 //   tools, close) are hidden, and a "Reset prototype" button is added after
 //   the theme toggle.
-// - On DPM Notifications, the settings sidebar opens by default and its close
-//   (X) button is hidden, so the controls are always visible. Its card's
-//   collapse chevron is hidden too (the toggle itself is removed by the
-//   upload script's patches).
-// - On Agentic Studio, the browser tab reads "Agentic Studio".
+// - On DPM Notifications and Agentic Analytics, the settings sidebar opens by
+//   default. Its card's collapse chevron is hidden (the toggle itself is
+//   removed by the upload script's patches).
+//   - DPM Notifications: the sidebar's close (X) button is hidden, so the
+//     controls are always visible.
+//   - Agentic Analytics: the close (X) button stays, and the header keeps its
+//     settings button to reopen the sidebar.
+// - On Agentic Studio and Agentic Analytics, the browser tab names the prototype.
 // - The "Showcase" button returns to the showcase page the visitor came from.
+
+// Routes whose settings sidebar can be dismissed and reopened from the header
+const TOGGLE_SETTINGS_ROUTES = [/^#\/AgenticAnalytics(?:[/?]|$)/];
+
+function setSettingsToggle() {
+  document.documentElement.classList.toggle(
+    'sc-settings-toggle',
+    TOGGLE_SETTINGS_ROUTES.some((route) => route.test(location.hash)),
+  );
+}
+
+window.addEventListener('hashchange', setSettingsToggle);
+setSettingsToggle();
 
 const style = document.createElement('style');
 style.textContent = `
-  .d-uxes-component-settings-menu .d-btn--icon-only:not(:has(.d-icon--circle-half-filled)) { display: none !important; }
-  .uxe-studio-settings-sidebar .d-btn--icon-only:has(.d-icon--close) { display: none !important; }
+  html:not(.sc-settings-toggle) .d-uxes-component-settings-menu .d-btn--icon-only:not(:has(.d-icon--circle-half-filled)) { display: none !important; }
+  html.sc-settings-toggle .d-uxes-component-settings-menu .d-btn--icon-only:not(:has(.d-icon--circle-half-filled, .d-icon--sliders-horizontal)) { display: none !important; }
+  html:not(.sc-settings-toggle) .uxe-studio-settings-sidebar .d-btn--icon-only:has(.d-icon--close) { display: none !important; }
   .uxe-studio-settings-sidebar .lead-details-header { cursor: default !important; }
   .uxe-studio-settings-sidebar .lead-details-header .d-icon { display: none !important; }
 `;
 document.head.append(style);
 
-const OPEN_SETTINGS_ROUTES = [/^#\/DpmNotifications(?:[/?]|$)/];
+const OPEN_SETTINGS_ROUTES = [/^#\/DpmNotifications(?:[/?]|$)/, /^#\/AgenticAnalytics(?:[/?]|$)/];
 
 // The header renders after the prototype loads, so poll briefly for its
-// (hidden) settings button and click it once
+// settings button and click it once. Only when the prototype itself changes:
+// settings live in the hash query, so changing one also fires hashchange, and
+// a sidebar the visitor dismissed shouldn't reopen
+let lastRoute = null;
 function openSettingsIfNeeded() {
-  if (!OPEN_SETTINGS_ROUTES.some((route) => route.test(location.hash))) return;
+  const route = location.hash.split('?')[0];
+  if (route === lastRoute) return;
+  lastRoute = route;
+  if (!OPEN_SETTINGS_ROUTES.some((pattern) => pattern.test(location.hash))) return;
   let tries = 0;
   const timer = setInterval(() => {
     if (document.querySelector('.uxe-studio-settings-sidebar') || ++tries > 100) {
@@ -41,7 +64,10 @@ openSettingsIfNeeded();
 
 // The mirror's index.html titles every tab "Design Studio"
 const DEFAULT_TITLE = document.title;
-const ROUTE_TITLES = [[/^#\/AgenticStudioE2eDemo(?:[/?]|$)/, 'Agentic Studio']];
+const ROUTE_TITLES = [
+  [/^#\/AgenticStudioE2eDemo(?:[/?]|$)/, 'Agentic Studio'],
+  [/^#\/AgenticAnalytics(?:[/?]|$)/, 'Agentic Analytics'],
+];
 
 function setTitle() {
   document.title = ROUTE_TITLES.find(([route]) => route.test(location.hash))?.[1] ?? DEFAULT_TITLE;
@@ -78,7 +104,7 @@ window.addEventListener('click', (event) => {
   let home = '/showcase';
   try {
     const stored = sessionStorage.getItem('showcase-home');
-    if (stored && /^\/showcase(\/[a-z0-9-]+)?\/?$/.test(stored) && !stored.startsWith('/showcase/prototypes')) home = stored;
+    if (stored && /^\/showcase(\/[a-z0-9-]+)?\/?$/.test(stored) && !stored.startsWith('/showcase/prototypes') && !stored.startsWith('/showcase/agentic-analytics')) home = stored;
   } catch {
     // Storage blocked; use /showcase
   }
