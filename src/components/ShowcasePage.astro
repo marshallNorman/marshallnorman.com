@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PasswordForm from './PasswordForm.astro';
 import { showcaseSections, type ShowcaseItem } from '../lib/showcase-items';
 
 // Shared layout for showcase pages: password form when signed out, list of work
@@ -55,14 +56,7 @@ const sections = showcaseSections
           ))}
         </>
       ) : (
-        <form class="sc-form" method="post">
-          <label for="sc-password">Password</label>
-          <div class="sc-form-row">
-            <input id="sc-password" name="password" type="password" autocomplete="current-password" required autofocus />
-            <button type="submit">Enter</button>
-          </div>
-          {error && <p class="sc-error" role="alert">{error}</p>}
-        </form>
+        <PasswordForm error={error} />
       )}
     </div>
   </main>
@@ -133,8 +127,7 @@ const sections = showcaseSections
   }
 
   .sc-label,
-  .sc-section-title,
-  .sc-form label {
+  .sc-section-title {
     font-family: "Roboto Mono", ui-monospace, monospace;
     font-size: 13px;
     color: var(--accent);
@@ -216,51 +209,5 @@ const sections = showcaseSections
     right: 24px;
     font-size: 20px;
     color: var(--accent);
-  }
-
-  .sc-form {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-width: 420px;
-  }
-
-  .sc-form-row {
-    display: flex;
-    gap: 8px;
-  }
-
-  .sc-form input {
-    flex: 1;
-    min-width: 0;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: #fff;
-    font: inherit;
-    font-size: 16px;
-  }
-
-  .sc-form input:focus {
-    outline: none;
-    border-color: var(--accent);
-  }
-
-  .sc-form button {
-    padding: 12px 20px;
-    border: 0;
-    border-radius: 8px;
-    background: var(--accent);
-    color: #fff;
-    font-family: "Roboto Mono", ui-monospace, monospace;
-    font-size: 14px;
-    cursor: pointer;
-  }
-
-  .sc-error {
-    margin: 4px 0 0;
-    font-family: "Roboto Mono", ui-monospace, monospace;
-    font-size: 13px;
-    color: #c0392b;
   }
 </style>

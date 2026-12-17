@@ -1,14 +1,71 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import PasswordForm from '../../components/PasswordForm.astro';
+import SumblePrototype from '../../components/sumble/SumblePrototype.astro';
+import { checkPassword, isAuthed, isConfigured, setAuthCookie } from '../../lib/sumble-auth';
 
-// Public placeholder for the Sumble design exercise prototype
-export const prerender = true;
+// Password-gated (SUMBLE_PASSWORD), like /showcase
+export const prerender = false;
+
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const password = String(form.get('password') ?? '');
+  if (checkPassword(password)) {
+    setAuthCookie(Astro.cookies);
+    return Astro.redirect('/sumble', 303);
+  }
+  error = isConfigured() ? 'Incorrect password.' : "This page isn't configured.";
+}
+
+const authed = isAuthed(Astro.cookies);
 ---
 
 <Layout>
   <meta slot="head" name="robots" content="noindex, nofollow" />
+  <link slot="head" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400&family=Roboto+Serif:ital,opsz,wght@0,8..144,400;1,8..144,400&display=swap" rel="stylesheet" />
 
-  <main class="flex min-h-screen items-center justify-center px-6">
-    <h1 class="text-center text-3xl">Sumble design exercise, coming soon</h1>
-  </main>
+  {authed ? (
+    <SumblePrototype />
+  ) : (
+    <main class="sg-page">
+      <div class="sg-col">
+        <p class="sg-label">Sumble</p>
+        <h1>Design exercise</h1>
+        <PasswordForm error={error} />
+      </div>
+    </main>
+  )}
 </Layout>
+
+<style>
+  .sg-page {
+    --accent: #8674ea;
+    --line: #dcd5f5;
+
+    min-height: 100vh;
+    background: #f4f2ff;
+    color: #000;
+    font-family: "Roboto Serif", Georgia, serif;
+  }
+
+  .sg-col {
+    width: min(680px, 100vw - 48px);
+    margin-inline: auto;
+    padding: clamp(96px, 12vw, 180px) 0 120px;
+  }
+
+  .sg-label {
+    margin: 0 0 12px;
+    font-family: "Roboto Mono", ui-monospace, monospace;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  h1 {
+    margin: 0 0 48px;
+    font-size: clamp(40px, 5vw, 64px);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+</style>
