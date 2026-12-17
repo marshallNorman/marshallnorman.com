@@ -1,12 +1,21 @@
-import type { APIContext } from 'astro';
+import type { APIContext, AstroCookies } from 'astro';
 import { get } from '@vercel/blob';
-import { isAuthed, serverEnv } from './showcase-auth';
+import { serverEnv } from './password-gate';
+import { isAuthed as showcaseAuthed } from './showcase-auth';
 
-// Serves a Design Studio mirror from the private Blob store, behind the
-// showcase password. `prefix` is the blob folder the mirror was uploaded to by
-// scripts/upload-showcase-prototypes.mjs (--prefix), e.g. "prototypes".
-export async function servePrototypeBlob(prefix: string, { params, cookies, redirect }: APIContext) {
-  if (!isAuthed(cookies)) return redirect('/showcase', 302);
+type Gate = { isAuthed: (cookies: AstroCookies) => boolean; loginPath: string };
+const SHOWCASE: Gate = { isAuthed: showcaseAuthed, loginPath: '/showcase' };
+
+// Serves a prototype from the private Blob store, behind a password gate
+// (the showcase password unless another `gate` is passed). `prefix` is the blob
+// folder it was uploaded to, e.g. "prototypes" by
+// scripts/upload-showcase-prototypes.mjs or "sumble" by scripts/upload-sumble-demo.mjs.
+export async function servePrototypeBlob(
+  prefix: string,
+  { params, cookies, redirect }: Pick<APIContext, 'params' | 'cookies' | 'redirect'>,
+  gate: Gate = SHOWCASE,
+) {
+  if (!gate.isAuthed(cookies)) return redirect(gate.loginPath, 302);
 
   const path = params.path || 'index.html';
   if (path.includes('..') || path.startsWith('/')) {

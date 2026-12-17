@@ -1,10 +1,12 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PasswordForm from '../../components/PasswordForm.astro';
-import SumblePrototype from '../../components/sumble/SumblePrototype.astro';
 import { checkPassword, isAuthed, isConfigured, setAuthCookie } from '../../lib/sumble-auth';
+import { servePrototypeBlob } from '../../lib/serve-prototype-blob';
 
-// Password-gated (SUMBLE_PASSWORD), like /showcase
+// Password-gated (SUMBLE_PASSWORD), like /showcase. Once signed in, serves the Sumble demo
+// from the private Blob store (uploaded by scripts/upload-sumble-demo.mjs); its files hold
+// mock account data, so they're never in this public repo.
 export const prerender = false;
 
 let error = '';
@@ -13,29 +15,33 @@ if (Astro.request.method === 'POST') {
   const password = String(form.get('password') ?? '');
   if (checkPassword(password)) {
     setAuthCookie(Astro.cookies);
-    return Astro.redirect('/sumble', 303);
+    return Astro.redirect('/sumble/', 303);
   }
   error = isConfigured() ? 'Incorrect password.' : "This page isn't configured.";
 }
 
-const authed = isAuthed(Astro.cookies);
+if (isAuthed(Astro.cookies)) {
+  // The demo uses relative paths (app.js, partials/…, assets/…), so it needs the trailing slash
+  if (!Astro.url.pathname.endsWith('/')) return Astro.redirect('/sumble/', 302);
+  return servePrototypeBlob(
+    'sumble',
+    { params: { path: 'index.html' }, cookies: Astro.cookies, redirect: Astro.redirect },
+    { isAuthed, loginPath: '/sumble' },
+  );
+}
 ---
 
 <Layout>
   <meta slot="head" name="robots" content="noindex, nofollow" />
   <link slot="head" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400&family=Roboto+Serif:ital,opsz,wght@0,8..144,400;1,8..144,400&display=swap" rel="stylesheet" />
 
-  {authed ? (
-    <SumblePrototype />
-  ) : (
-    <main class="sg-page">
-      <div class="sg-col">
-        <p class="sg-label">Sumble</p>
-        <h1>Design exercise</h1>
-        <PasswordForm error={error} />
-      </div>
-    </main>
-  )}
+  <main class="sg-page">
+    <div class="sg-col">
+      <p class="sg-label">Sumble</p>
+      <h1>Design exercise</h1>
+      <PasswordForm error={error} />
+    </div>
+  </main>
 </Layout>
 
 <style>
